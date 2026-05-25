@@ -41,6 +41,18 @@ const portfolioItems = [
     image: "https://i.imgur.com/Iz2fn2x.png",
     tags: ["Business", "Professional", "Responsive"],
   },
+  {
+    title: "East Taste Adelaide",
+    url: "https://ywasono.github.io/EastTasteAdelaide/",
+    image: "https://i.imgur.com/oYuX6d1.png",
+    tags: ["Restaurant", "Classic", "Responsive"],
+  },
+  {
+    title: "Pondok Daun Adelaide",
+    url: "https://ywasono.github.io/PondokDaunAdelaide/",
+    image: "https://i.imgur.com/yqTekhD.png",
+    tags: ["Dining", "Indonesian", "Modern"],
+  },
 ];
 
 const features = [
