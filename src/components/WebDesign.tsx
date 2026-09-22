@@ -53,6 +53,12 @@ const portfolioItems = [
     image: "https://i.imgur.com/yqTekhD.png",
     tags: ["Dining", "Indonesian", "Modern"],
   },
+  {
+    title: "Joanna's Cafe Adelaide",
+    url: "https://ywasono.github.io/Joannas-Cafe-Adelaide/",
+    image: "https://i.imgur.com/Y3RTkku.png",
+    tags: ["Cafe", "Local Business", "Responsive"],
+  },
 ];
 
 const features = [
