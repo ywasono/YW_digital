@@ -4,50 +4,80 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import React, { useState } from "react";
 
+const CONTACT_FORM_ENDPOINT = "https://formsubmit.co/ajax/y.wasono@gmail.com";
+
 export default function Contact() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     service: "Web Design",
-    message: ""
+    message: "",
+    website: ""
   });
 
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Ignore automated submissions that fill the hidden honeypot field
+    if (formData.website) {
+      setStatus("success");
+      setFormData({ name: "", email: "", service: "Web Design", message: "", website: "" });
+      return;
+    }
+
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const message = formData.message.trim();
+
+    if (!name || !email || !message) {
+      setStatus("error");
+      setErrorMessage("Please fill in your name, email, and message.");
+      return;
+    }
+
     setStatus("loading");
     setErrorMessage("");
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(CONTACT_FORM_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
         body: JSON.stringify({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
+          name,
+          email,
           service: formData.service,
-          message: formData.message.trim(),
+          message,
+          _subject: `New YW Digital Inquiry: ${formData.service}`,
+          _template: "table",
+          _captcha: "false",
+          _honey: "",
         }),
       });
 
       const contentType = response.headers.get("content-type") || "";
-      let result: { error?: string; success?: boolean } | null = null;
+      let result: { success?: boolean | string; message?: string } | null = null;
       if (contentType.includes("application/json")) {
         result = await response.json().catch(() => null);
       }
 
-      if (response.ok && result?.success === true) {
+      const isSuccess = result?.success === true || result?.success === "true";
+
+      if (response.ok && isSuccess) {
         setStatus("success");
-        setFormData({ name: "", email: "", service: "Web Design", message: "" });
+        setFormData({ name: "", email: "", service: "Web Design", message: "", website: "" });
         setTimeout(() => setStatus("idle"), 5000);
-      } else if (result?.error) {
-        setStatus("error");
-        setErrorMessage(result.error);
       } else {
         setStatus("error");
-        setErrorMessage("The message service is currently unavailable. Please email y.wasono@gmail.com directly.");
+        setErrorMessage(
+          result?.message ||
+          "Unable to send your message right now. Please email y.wasono@gmail.com directly."
+        );
       }
     } catch (error) {
       console.error("Submit error:", error);
@@ -166,11 +196,23 @@ export default function Contact() {
                   </div>
                 ) : (
                   <form className="space-y-6" onSubmit={handleSubmit}>
+                    {/* Hidden honeypot field for spam protection */}
+                    <input
+                      type="text"
+                      name="_honey"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      className="hidden"
+                      value={formData.website}
+                      onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                    />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
                         <label className="text-sm font-bold uppercase tracking-widest ml-1">Name</label>
                         <input 
                           required
+                          name="name"
                           maxLength={120}
                           placeholder="Your Name" 
                           className="w-full bg-white/5 border border-white/10 h-12 rounded-xl px-4 outline-none focus:ring-2 focus:ring-primary/50"
@@ -182,6 +224,7 @@ export default function Contact() {
                         <label className="text-sm font-bold uppercase tracking-widest ml-1">Email</label>
                         <input 
                           required
+                          name="email"
                           type="email"
                           maxLength={254}
                           placeholder="your@email.com" 
@@ -194,6 +237,7 @@ export default function Contact() {
                     <div className="space-y-2">
                       <label className="text-sm font-bold uppercase tracking-widest ml-1">Service</label>
                       <select 
+                        name="service"
                         className="w-full bg-white/5 border border-white/10 h-12 rounded-xl px-3 outline-none focus:ring-2 focus:ring-primary/50"
                         value={formData.service}
                         onChange={(e) => setFormData({ ...formData, service: e.target.value })}
@@ -207,6 +251,7 @@ export default function Contact() {
                       <label className="text-sm font-bold uppercase tracking-widest ml-1">Message</label>
                       <textarea 
                         required
+                        name="message"
                         maxLength={5000}
                         placeholder="Tell me about your project..." 
                         className="w-full bg-white/5 border border-white/10 min-h-[150px] rounded-xl p-4 outline-none focus:ring-2 focus:ring-primary/50"
