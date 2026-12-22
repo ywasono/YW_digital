@@ -60,10 +60,12 @@ export default function Contact() {
         }),
       });
 
-      const contentType = response.headers.get("content-type") || "";
+      const rawText = await response.text();
       let result: { success?: boolean | string; message?: string } | null = null;
-      if (contentType.includes("application/json")) {
-        result = await response.json().catch(() => null);
+      try {
+        result = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        result = null;
       }
 
       const isSuccess = result?.success === true || result?.success === "true";
