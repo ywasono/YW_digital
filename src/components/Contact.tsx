@@ -21,26 +21,38 @@ export default function Contact() {
     setErrorMessage("");
 
     try {
-      const response = await fetch("api/contact", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          service: formData.service,
+          message: formData.message.trim(),
+        }),
       });
 
-      const result = await response.json();
+      const contentType = response.headers.get("content-type") || "";
+      let result: { error?: string; success?: boolean } | null = null;
+      if (contentType.includes("application/json")) {
+        result = await response.json().catch(() => null);
+      }
 
-      if (response.ok) {
+      if (response.ok && result?.success === true) {
         setStatus("success");
         setFormData({ name: "", email: "", service: "Web Design", message: "" });
         setTimeout(() => setStatus("idle"), 5000);
+      } else if (result?.error) {
+        setStatus("error");
+        setErrorMessage(result.error);
       } else {
         setStatus("error");
-        setErrorMessage(result.error || "Failed to send message. Please try again.");
+        setErrorMessage("The message service is currently unavailable. Please email y.wasono@gmail.com directly.");
       }
     } catch (error) {
       console.error("Submit error:", error);
       setStatus("error");
-      setErrorMessage("A network error occurred. Please check your connection and try again.");
+      setErrorMessage("Could not reach the message service. Please check your connection or email y.wasono@gmail.com directly.");
     }
   };
 
@@ -159,6 +171,7 @@ export default function Contact() {
                         <label className="text-sm font-bold uppercase tracking-widest ml-1">Name</label>
                         <input 
                           required
+                          maxLength={120}
                           placeholder="Your Name" 
                           className="w-full bg-white/5 border border-white/10 h-12 rounded-xl px-4 outline-none focus:ring-2 focus:ring-primary/50"
                           value={formData.name}
@@ -169,7 +182,8 @@ export default function Contact() {
                         <label className="text-sm font-bold uppercase tracking-widest ml-1">Email</label>
                         <input 
                           required
-                          type="email" 
+                          type="email"
+                          maxLength={254}
                           placeholder="your@email.com" 
                           className="w-full bg-white/5 border border-white/10 h-12 rounded-xl px-4 outline-none focus:ring-2 focus:ring-primary/50"
                           value={formData.email}
@@ -193,6 +207,7 @@ export default function Contact() {
                       <label className="text-sm font-bold uppercase tracking-widest ml-1">Message</label>
                       <textarea 
                         required
+                        maxLength={5000}
                         placeholder="Tell me about your project..." 
                         className="w-full bg-white/5 border border-white/10 min-h-[150px] rounded-xl p-4 outline-none focus:ring-2 focus:ring-primary/50"
                         value={formData.message}
@@ -217,9 +232,15 @@ export default function Contact() {
                       )}
                     </button>
                     {status === "error" && (
-                      <p className="text-red-500 text-sm text-center bg-red-500/10 p-3 rounded-lg border border-red-500/20">
-                        {errorMessage}
-                      </p>
+                      <div className="text-red-400 text-sm text-center bg-red-500/10 p-3 rounded-lg border border-red-500/20">
+                        <p>{errorMessage}</p>
+                        <a
+                          href="mailto:y.wasono@gmail.com?subject=Project Inquiry"
+                          className="inline-block mt-1 underline font-medium hover:text-red-300"
+                        >
+                          Email y.wasono@gmail.com
+                        </a>
+                      </div>
                     )}
                   </form>
                 )}
